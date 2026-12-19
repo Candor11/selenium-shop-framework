@@ -15,7 +15,7 @@ Speed, accessibility, security testing, other browsers.
 | ID | Test case | Expected result | Checked at |
 |----|-----------|-----------------|------------|
 | TC01 | Log in with a valid account | Product list opens; user stored once | Screen, database |
-| TC02 | Log in with a wrong password | "Invalid email or password." | Screen |
+| TC02 | Log in with a wrong password, wrong letter case, or an injection attempt | "Invalid email or password." | Screen |
 | TC03 | Search for apple, banana, lemon | Matching products are listed | Screen |
 | TC04 | Add a product and complete checkout | Order contains the product; basket is emptied | Screen, API, database |
 

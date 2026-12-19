@@ -13,6 +13,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -26,13 +30,14 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:3000 >/dev/null && exit 0; sleep 2; done
           docker logs shop; exit 1
       - name: Run tests
-        run: mvn -B test -Dheadless=true
+        run: mvn -B test -Dheadless=true -Dbrowser=${{ matrix.browser }}
       - name: Build report
         if: always()
         run: mvn -B allure:report
-      - uses: actions/upload-pages-artifact@v5
-        if: always() && github.ref == 'refs/heads/main'
+      - uses: actions/upload-artifact@v7
+        if: always()
         with:
+          name: report-${{ matrix.browser }}
           path: target/site/allure-maven-plugin
 
   publish-report:
@@ -46,5 +51,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: report-*
+          path: site
+      - name: Add a front page
+        run: |
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Test reports</title>
+          <body style="font:18px system-ui;max-width:480px;margin:60px auto;padding:0 20px">
+          <h1>Latest test reports</h1>
+          <p><a href="report-chrome/">Chrome report</a></p>
+          <p><a href="report-firefox/">Firefox report</a></p>
+          HTML
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v5

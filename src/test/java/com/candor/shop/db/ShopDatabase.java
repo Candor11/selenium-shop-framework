@@ -38,7 +38,7 @@ public class ShopDatabase {
     private Path copyOfDatabase() {
         try {
             Path folder = Files.createDirectories(Path.of("target", "db"));
-            Path file = folder.resolve("shop.sqlite");
+            Path file = Files.createTempFile(folder, "shop-", ".sqlite");
             Files.deleteIfExists(file);
             Process copy = new ProcessBuilder("docker", "cp",
                     Config.CONTAINER + ":/juice-shop/data/juiceshop.sqlite", file.toString())
