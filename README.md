@@ -12,9 +12,9 @@ Tests are written in plain English ([features](src/test/resources/features)), ru
 - [Test plan](TEST_PLAN.md)
 
 ## Design
-    features -> steps -> pages (screen)   ->  Chrome   ->  shop in Docker
-           ->  api   (REST)     ->  shop
-           ->  db    (SQL)      ->  shop database
+    features -> steps -> pages (screen) -> Chrome or Firefox -> shop in Docker
+                     -> api (REST) -> shop
+                     -> db (SQL)   -> shop database
 
 ## Run
 Needs Java 17+, Maven, Chrome and Docker.

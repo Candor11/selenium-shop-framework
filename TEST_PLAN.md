@@ -7,9 +7,9 @@ Check that a customer can log in, find a product and buy it, and that the screen
 [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) v20.5.0, a practice shop, run locally in Docker.
 
 ## In scope
-Login, product search, basket, checkout.
+Login, product search, basket, checkout, on Chrome and Firefox.
 ## Out of scope (for now)
-Speed, accessibility, security testing, other browsers.
+Speed, accessibility and security testing.
 
 ## Test cases
 | ID | Test case | Expected result | Checked at |
