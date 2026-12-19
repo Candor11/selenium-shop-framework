@@ -1,5 +1,8 @@
 # Selenium Shop Automation Framework
 
+[![Tests](https://github.com/Candor11/selenium-shop-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/Candor11/selenium-shop-framework/actions/workflows/tests.yml)
+**[Latest test report](https://candor11.github.io/selenium-shop-framework/)**
+
 End-to-end tests for an online shop. A purchase made on screen is double-checked through the API and in the database.
 
 **Stack:** Java 17, Selenium 4, TestNG, REST Assured, SQLite (JDBC), Allure, Docker, GitHub Actions.
