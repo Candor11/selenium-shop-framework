@@ -28,7 +28,17 @@ public class LoginPage extends BasePage {
     public LoginPage logIn(String user, String pass) {
         type(email, user);
         type(password, pass);
-        click(loginButton);
+        healingClick("Login button", loginButton,
+                By.cssSelector("button[aria-label='Login']"),
+                By.cssSelector("#login-form button[type='submit']"));
+        return this;
+    }
+
+    /** Imitates a developer renaming the button, to prove that self-healing works. */
+    public LoginPage renameLoginButton() {
+        visible(loginButton);
+        ((org.openqa.selenium.JavascriptExecutor) driver)
+                .executeScript("document.getElementById('loginButton').id = 'signInButton'");
         return this;
     }
 

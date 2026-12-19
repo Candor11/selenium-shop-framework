@@ -20,7 +20,7 @@ public class ShopApi {
     }
 
     private RequestSpecification request() {
-        return given().baseUri(Config.BASE_URL).contentType(ContentType.JSON).filter(new AllureRestAssured());
+        return given().baseUri(Config.API_URL).contentType(ContentType.JSON).filter(new AllureRestAssured());
     }
 
     private RequestSpecification as(Customer customer) {

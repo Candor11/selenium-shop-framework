@@ -18,6 +18,8 @@ Speed, accessibility and security testing.
 | TC02 | Log in with a wrong password, wrong letter case, or an injection attempt | "Invalid email or password." | Screen |
 | TC03 | Search for apple, banana, lemon | Matching products are listed | Screen |
 | TC04 | Add a product and complete checkout | Order contains the product; basket is emptied | Screen, API, database |
+| TC05 | Try each refused password from the data file | Every one is refused | API |
+| TC06 | Log in after the login button is renamed | Backup locator is used and reported | Screen |
 
 ## Risks
 | Risk | How it is handled |

@@ -42,6 +42,28 @@ public abstract class BasePage {
                 });
     }
 
+    /**
+     * Self-healing click: tries the main locator first, then each backup.
+     * A backup that works is recorded so the main locator can be repaired.
+     */
+    protected void healingClick(String element, By main, By... backups) {
+        By found = wait.until(d -> {
+            if (!d.findElements(main).isEmpty()) {
+                return main;
+            }
+            for (By backup : backups) {
+                if (!d.findElements(backup).isEmpty()) {
+                    return backup;
+                }
+            }
+            return null;
+        });
+        if (!found.equals(main)) {
+            com.candor.shop.core.Healing.record(element, found.toString());
+        }
+        click(found);
+    }
+
     protected void waitForAddress(String part) {
         wait.until(ExpectedConditions.urlContains(part));
     }

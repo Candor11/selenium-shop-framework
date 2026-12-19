@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      simulate_flaky:
+        description: Make one test fail once, to show the unstable test tracker
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,13 +29,38 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
-      - name: Start the shop
+      - name: Start the shop and Selenium Grid
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: |
-          docker run -d --name shop -p 3000:3000 bkimminich/juice-shop:v20.5.0
-          for i in $(seq 1 60); do curl -sf http://localhost:3000 >/dev/null && exit 0; sleep 2; done
-          docker logs shop; exit 1
+          docker network create testnet
+          docker run -d --name shop --network testnet -p 3000:3000 bkimminich/juice-shop:v20.5.0
+          docker run -d --name selenium-hub --network testnet -p 4444:4444 selenium/hub:4.35.0
+          docker run -d --name node --network testnet --shm-size 2g \
+            -e SE_EVENT_BUS_HOST=selenium-hub \
+            -e SE_EVENT_BUS_PUBLISH_PORT=4442 -e SE_EVENT_BUS_SUBSCRIBE_PORT=4443 \
+            -e SE_NODE_MAX_SESSIONS=3 -e SE_NODE_OVERRIDE_MAX_SESSIONS=true \
+            "selenium/node-$BROWSER:4.35.0"
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000 >/dev/null &&
+              curl -s http://localhost:4444/status | grep -q '"ready": *true' && exit 0
+            sleep 2
+          done
+          docker logs shop; docker logs selenium-hub; docker logs node; exit 1
       - name: Run tests
-        run: mvn -B test -Dheadless=true -Dbrowser=${{ matrix.browser }}
+        run: >
+          mvn -B test -Dbrowser=${{ matrix.browser }}
+          -Dgrid.url=http://localhost:4444
+          -Dbase.url=http://shop:3000
+          -Dapi.url=http://localhost:3000
+          -Dsimulate.flaky=${{ inputs.simulate_flaky || false }}
+      - name: Unstable tests and healed locators
+        if: always()
+        run: |
+          echo "### Unstable (flaky) tests" >> "$GITHUB_STEP_SUMMARY"
+          cat target/flaky-tests.txt 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || echo "None" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Healed locators" >> "$GITHUB_STEP_SUMMARY"
+          cat target/healed-locators.txt 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || echo "None" >> "$GITHUB_STEP_SUMMARY"
       - name: Build report
         if: always()
         run: mvn -B allure:report

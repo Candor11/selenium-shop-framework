@@ -18,3 +18,12 @@ Feature: Login
       | wrong-password    |
       | test-only-pass1!  |
       | ' OR 1=1 --       |
+
+  Scenario: Many wrong passwords from a data file
+    Then every password listed in "refused-passwords.csv" is refused
+
+  Scenario: Login still works after a button is renamed (self-healing)
+    When the login button has been renamed by a developer
+    And the customer logs in on that page
+    Then the product list is shown
+    And the shop answers on a good day

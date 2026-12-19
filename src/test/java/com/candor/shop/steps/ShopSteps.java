@@ -16,6 +16,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 /** Turns each plain-English line in the .feature files into actions. */
 public class ShopSteps {
+    private static final java.util.concurrent.atomic.AtomicBoolean FIRST_TRY =
+            new java.util.concurrent.atomic.AtomicBoolean(true);
     private final World world;
     private LoginPage loginPage;
     private ShopPage shop;
@@ -52,6 +54,14 @@ public class ShopSteps {
         loginPage = new LoginPage(world.driver()).open().logIn(world.customer.email(), password);
     }
 
+    /** Only with -Dsimulate.flaky=true: fails the first time, to show the tracker working. */
+    @Then("the shop answers on a good day")
+    public void unstableOnPurpose() {
+        if (Boolean.getBoolean("simulate.flaky") && FIRST_TRY.compareAndSet(true, false)) {
+            throw new AssertionError("Simulated unstable failure");
+        }
+    }
+
     @Then("the product list is shown")
     public void productListIsShown() {
         shop = loginPage.expectSuccess();
@@ -60,6 +70,29 @@ public class ShopSteps {
     @Then("the message {string} is shown")
     public void messageIsShown(String message) {
         assertEquals(loginPage.errorMessage(), message);
+    }
+
+    @When("the login button has been renamed by a developer")
+    public void buttonRenamed() {
+        loginPage = new LoginPage(world.driver()).open().renameLoginButton();
+    }
+
+    @When("the customer logs in on that page")
+    public void logInOnThatPage() {
+        loginPage.logIn(world.customer.email(), Config.PASSWORD);
+    }
+
+    @Then("every password listed in {string} is refused")
+    public void passwordsFromFileRefused(String file) throws java.io.IOException {
+        try (var in = getClass().getResourceAsStream("/data/" + file)) {
+            var lines = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines()
+                    .skip(1).filter(l -> !l.isBlank()).toList();
+            assertTrue(!lines.isEmpty(), "The data file has no rows");
+            for (String line : lines) {
+                String[] row = line.split(",", 2);
+                assertEquals(world.api.login(world.customer.email(), row[1]).statusCode(), 401, row[0]);
+            }
+        }
     }
 
     @Then("the customer is stored once in the database")
